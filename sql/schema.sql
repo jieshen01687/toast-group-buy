@@ -45,3 +45,14 @@ CREATE TABLE order_items (
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (product_id) REFERENCES toast_products(id)
 );
+
+-- 5. 預設寫入 8 款厚片吐司商品資料
+INSERT INTO toast_products (name, price, description, image_url) VALUES
+('經典原味厚片', 70.00, '嚴選日本麵粉與鮮乳烘焙，外酥內軟純粹奶香', 'images/original.jpg'),
+('法芙娜可可厚片', 70.00, '使用法國頂級法芙娜可可粉，濃郁微苦不甜膩', 'images/valrhona_cocoa.jpg'),
+('靜岡抹茶厚片', 70.00, '日本靜岡產地直送抹茶醬，茶韻回甘', 'images/shizuoka_matcha.jpg'),
+('法式香蒜厚片', 70.00, '新鮮蒜末搭配發酵奶油與巴西里葉，鹹香酥脆', 'images/french_garlic.jpg'),
+('花生熔岩厚片', 70.00, '香濃顆粒花生醬，烘烤後呈現爆漿熔岩口感', 'images/peanut_lava.jpg'),
+('皇家伯爵厚片', 70.00, '融入斯里蘭卡伯爵茶葉，帶有淡雅佛手柑香氣', 'images/earl_grey.jpg'),
+('京都焙茶厚片', 70.00, '京都宇治低溫烘焙茶粉，溫潤堅果炭焙香', 'images/kyoto_hojicha.jpg'),
+('玄米抹茶厚片', 70.00, '靜岡抹茶搭配酥脆炒玄米粒，雙重茶香與口感', 'images/genmai_matcha.jpg');
