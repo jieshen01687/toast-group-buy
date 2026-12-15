@@ -10,10 +10,9 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("=== 🍞 歡迎使用吐司團購系統 (Toast Group-Buy ) ===\n");
 
-        // 1. 初始化商品資料（示範兩款人氣厚片）
-        ToastProduct cocoaToast = new ToastProduct(2, "法芙娜可可厚片", new BigDecimal("70.00"), "濃郁微苦不甜膩", "images/valrhona_cocoa.jpg");
-        ToastProduct matchaToast = new ToastProduct(3, "靜岡抹茶厚片", new BigDecimal("70.00"), "日本靜岡產地直送抹茶醬", "images/shizuoka_matcha.jpg");
-
+       // 1. 初始化商品資料（全系列以香濃奶酥為基底，均一價 70 元）
+        ToastProduct cocoaToast = new ToastProduct(2, "法芙娜可可厚片", new BigDecimal("70.00"), "招牌奶酥基底搭配法國頂級法芙娜可可粉", "images/valrhona_cocoa.jpg");
+        ToastProduct matchaToast = new ToastProduct(3, "靜岡抹茶厚片", new BigDecimal("70.00"), "招牌奶酥基底佐日本靜岡抹茶", "images/shizuoka_matcha.jpg");
         // 2. 團主發起一筆新的團購（初始累積數量為 0，狀態為 OPEN）
         GroupBuy fridayGroupBuy = new GroupBuy(
                 1,
