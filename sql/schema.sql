@@ -1,4 +1,4 @@
--- 建立資料庫
+-- 建立並切換至吐司團購資料庫
 CREATE DATABASE IF NOT EXISTS toast_group_buy DEFAULT CHARACTER SET utf8mb4;
 USE toast_group_buy;
 
@@ -24,8 +24,7 @@ CREATE TABLE toast_products (
 CREATE TABLE group_buys (
     id INT PRIMARY KEY AUTO_INCREMENT,
     host_id INT NOT NULL,
-    title VARCHAR(100) NOT NULL,
-    target_quantity INT NOT NULL,
+    target_quantity INT NOT NULL DEFAULT 35,
     current_quantity INT DEFAULT 0,
     status VARCHAR(20) DEFAULT 'OPEN',
     deadline DATETIME NOT NULL,
