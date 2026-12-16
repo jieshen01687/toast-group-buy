@@ -37,10 +37,13 @@ public class GroupBuyService {
         LocalDateTime now = LocalDateTime.now();
 
         if (now.isAfter(groupBuy.getDeadline())) {
-            throw new IllegalStateException("超過 14 天開團期間，已截止訂購");
+            System.out.println("超過 14 天開團期間，已截止訂購。");
+            return null;
         }
+
         if (!"DELIVERY".equalsIgnoreCase(shippingMethod) && !"CVS".equalsIgnoreCase(shippingMethod)) {
-            throw new IllegalArgumentException("取貨方式僅支援宅配 (DELIVERY) 或超商取貨 (CVS)");
+            System.out.println("取貨方式僅支援宅配 (DELIVERY) 或超商取貨 (CVS)。");
+            return null;
         }
 
         int shippingFee = calculateShippingFee(quantity);
@@ -67,7 +70,7 @@ public class GroupBuyService {
      * 確認線上轉帳（只要在 14 天開團期內下單，下單後 24 小時內完成付款皆可成立訂單，累計達 300 片轉預購單）
      */
     public boolean confirmPayment(OrderItem item, LocalDateTime paidTime, GroupBuy groupBuy) {
-        //避免同一筆訂單重複確認付款導致片數重複累加
+        // 避免同一筆訂單重複確認付款導致片數重複累加
         if ("CONFIRMED".equalsIgnoreCase(item.getOrderStatus())) {
             System.out.println("訂單 #" + item.getId() + " 已經完成付款成立，無需重複確認。");
             return true;
@@ -85,8 +88,8 @@ public class GroupBuyService {
 
         int updatedQty = groupBuy.getCurrentQuantity() + item.getQuantity();
         groupBuy.setCurrentQuantity(updatedQty);
-        updateGroupBuyStatus(groupBuy);
 
+        updateGroupBuyStatus(groupBuy);
         System.out.println("訂單 #" + item.getId() + " 已於 24 小時內完成轉帳，訂單正式成立！");
         return true;
     }
