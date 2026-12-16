@@ -4,9 +4,9 @@ USE toast_group_buy;
 -- 1. 會員資料表
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    username VARCHAR(50) NOT NULL,
+    username VARCHAR(20) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(100) NOT NULL,
     role VARCHAR(20) DEFAULT 'USER'
 );
 
@@ -16,7 +16,7 @@ CREATE TABLE toast_products (
     name VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     description TEXT,
-    image_url VARCHAR(255)
+    image_url VARCHAR(200)
 );
 
 -- 3. 開團設定
@@ -46,7 +46,7 @@ CREATE TABLE order_items (
     payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID' COMMENT 'UNPAID(未轉帳) / PAID(已轉帳)',
     payment_deadline TIMESTAMP NOT NULL COMMENT '付款期限 (下單後24小時內)',
     order_status VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING(待付款未成立) / CONFIRMED(已付款成立) / CANCELLED(逾期取消)',
-    note VARCHAR(255),
+    note VARCHAR(200),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (group_buy_id) REFERENCES group_buys(id),
     FOREIGN KEY (user_id) REFERENCES users(id),
