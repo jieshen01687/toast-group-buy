@@ -7,11 +7,11 @@ import java.time.LocalDateTime;
 public class GroupBuyService {
 
     // 訂單規則
-    private static final int CAMPAIGN_DAYS = 14;          // 開團期間為期 14 天
-    private static final int PRE_ORDER_THRESHOLD = 300;   // 14 天內達 300 片自動轉預購單
-    private static final int FREE_SHIPPING_QTY = 20;      // 單筆滿 20 片免運
-    private static final int SHIPPING_FEE = 60;           // 未滿 20 片固定運費 60 元
-    private static final int PAYMENT_LIMIT_HOURS = 24;    // 24 小時內完成轉帳
+    private static final int CAMPAIGN_DAYS = 14;          // 開團期間為期14天
+    private static final int PRE_ORDER_THRESHOLD = 300;   // 14天內達300片自動轉預購單
+    private static final int FREE_SHIPPING_QTY = 20;      // 單筆滿20片免運
+    private static final int SHIPPING_FEE = 60;           // 未滿20片固定運費 60 元
+    private static final int PAYMENT_LIMIT_HOURS = 24;    // 24小時內完成轉帳
 
     public static final String BANK_ACCOUNT = "812-20081234567899";
     public static final String ACCOUNT_NAME = "沈施施";
@@ -25,12 +25,12 @@ public class GroupBuyService {
         groupBuy.setHostId(hostId);
         groupBuy.setCurrentQuantity(0);
         groupBuy.setStatus("OPEN");
-        groupBuy.setDeadline(startDate.plusDays(CAMPAIGN_DAYS)); // 設定 14 天後截止
+        groupBuy.setDeadline(startDate.plusDays(CAMPAIGN_DAYS)); // 14天後截止
         return groupBuy;
     }
 
     /**
-     * 建立跟團訂單（不設最低片數門檻，只要在 14 天開團期間內皆可訂購）
+     * 建立跟團訂單（不設最低片數門檻，只要在14天開團期間內皆可訂購）
      */
     public OrderItem createOrder(int id, GroupBuy groupBuy, int userId, int productId,
                                  int quantity, String shippingMethod, String note) {
@@ -64,9 +64,16 @@ public class GroupBuyService {
     }
 
     /**
-     * 確認線上轉帳（24 小時內完成付款即成立訂單，累計達 300 片轉預購單）
+     * 確認線上轉帳（只要在 14 天開團期內下單，下單後 24 小時內完成付款皆可成立訂單，累計達 300 片轉預購單）
      */
     public boolean confirmPayment(OrderItem item, LocalDateTime paidTime, GroupBuy groupBuy) {
+        //避免同一筆訂單重複確認付款導致片數重複累加
+        if ("CONFIRMED".equalsIgnoreCase(item.getOrderStatus())) {
+            System.out.println("訂單 #" + item.getId() + " 已經完成付款成立，無需重複確認。");
+            return true;
+        }
+
+        // 檢查是否超過「下單後的24小時付款期限」（第14天下單後跨入第15天的24小時內付款->有效）
         if (paidTime.isAfter(item.getPaymentDeadline())) {
             item.setOrderStatus("CANCELLED");
             System.out.println("訂單 #" + item.getId() + " 超過 24 小時未付款，訂單自動取消。");
@@ -85,7 +92,7 @@ public class GroupBuyService {
     }
 
     /**
-     * 計算單筆運費（單筆購買 20 片以上免運，未滿 20 片固定運費 60 元）
+     * 計算單筆運費（單筆購買20片以上免運，未滿20片固定運費 60 元）
      */
     public int calculateShippingFee(int orderQuantity) {
         if (orderQuantity >= FREE_SHIPPING_QTY) {
@@ -95,7 +102,7 @@ public class GroupBuyService {
     }
 
     /**
-     * 開團狀態（無最低成團門檻，14 天內達 300 片轉預購單）
+     * 開團狀態（無最低成團門檻，14天內達300片轉預購單）
      */
     public void updateGroupBuyStatus(GroupBuy groupBuy) {
         if (groupBuy.getCurrentQuantity() >= PRE_ORDER_THRESHOLD) {
