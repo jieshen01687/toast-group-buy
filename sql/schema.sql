@@ -19,7 +19,7 @@ CREATE TABLE toast_products (
     image_url VARCHAR(255)
 );
 
--- 3. 開團表（取消35片成團門檻，改為固定14天開團期，達300片轉預購單）
+-- 3. 開團設定
 CREATE TABLE group_buys (
     id INT PRIMARY KEY AUTO_INCREMENT,
     host_id INT NOT NULL,
@@ -48,14 +48,12 @@ CREATE TABLE order_items (
     order_status VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING(待付款未成立) / CONFIRMED(已付款成立) / CANCELLED(逾期取消)',
     note VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_shipping_method CHECK (shipping_method IN ('DELIVERY', 'CVS')),
-    CONSTRAINT chk_payment_method CHECK (payment_method = 'ONLINE_TRANSFER'),
     FOREIGN KEY (group_buy_id) REFERENCES group_buys(id),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (product_id) REFERENCES toast_products(id)
 );
 
--- 5.8款厚片吐司商品資料（全系列香濃奶酥基底，均一價 70 元）
+-- 5. 預設寫入 8 款厚片吐司商品資料（全系列香濃奶酥基底，均一價 70 元）
 INSERT INTO toast_products (name, price, description, image_url) VALUES
 ('經典原味厚片', 70.00, '純粹香濃招牌奶酥基底，外酥內軟最經典', 'images/original.jpg'),
 ('法芙娜可可厚片', 70.00, '招牌奶酥基底搭配法國頂級法芙娜可可粉，濃郁微苦不甜膩', 'images/valrhona_cocoa.jpg'),
