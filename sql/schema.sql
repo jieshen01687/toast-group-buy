@@ -1,4 +1,3 @@
--- 建立並切換至吐司團購資料庫
 CREATE DATABASE IF NOT EXISTS toast_group_buy DEFAULT CHARACTER SET utf8mb4;
 USE toast_group_buy;
 
@@ -34,7 +33,7 @@ CREATE TABLE group_buys (
     FOREIGN KEY (host_id) REFERENCES users(id)
 );
 
--- 4. 跟團明細及付款方式
+-- 4. 跟團明細（單筆20片免運、未滿固定運費60元、24小時線上轉帳）
 CREATE TABLE order_items (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_buy_id INT NOT NULL,
@@ -42,7 +41,7 @@ CREATE TABLE order_items (
     product_id INT NOT NULL,
     quantity INT NOT NULL,
     shipping_method VARCHAR(20) NOT NULL COMMENT 'DELIVERY(宅配) 或 CVS(超商取貨)',
-    shipping_fee INT NOT NULL DEFAULT 0 COMMENT '運費 (單筆滿20片免運)',
+    shipping_fee INT NOT NULL DEFAULT 0 COMMENT '運費 (單筆滿20片免運，未滿固定60元)',
     payment_method VARCHAR(20) NOT NULL DEFAULT 'ONLINE_TRANSFER' COMMENT '僅限線上轉帳',
     payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID' COMMENT 'UNPAID(未轉帳) / PAID(已轉帳)',
     payment_deadline TIMESTAMP NOT NULL COMMENT '付款期限 (下單後24小時內)',
@@ -56,7 +55,7 @@ CREATE TABLE order_items (
     FOREIGN KEY (product_id) REFERENCES toast_products(id)
 );
 
--- 5. 8款厚片吐司商品資料（全系列香濃奶酥基底，均一價 70 元）
+-- 5.8款厚片吐司商品資料（全系列香濃奶酥基底，均一價 70 元）
 INSERT INTO toast_products (name, price, description, image_url) VALUES
 ('經典原味厚片', 70.00, '純粹香濃招牌奶酥基底，外酥內軟最經典', 'images/original.jpg'),
 ('法芙娜可可厚片', 70.00, '招牌奶酥基底搭配法國頂級法芙娜可可粉，濃郁微苦不甜膩', 'images/valrhona_cocoa.jpg'),
