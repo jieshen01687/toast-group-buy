@@ -20,17 +20,17 @@ CREATE TABLE toast_products (
     image_url VARCHAR(255)
 );
 
--- 3. 開團表
+-- 3. 開團表（取消35片成團門檻，改為固定14天開團期，達300片轉預購單）
 CREATE TABLE group_buys (
     id INT PRIMARY KEY AUTO_INCREMENT,
     host_id INT NOT NULL,
-    target_quantity INT NOT NULL DEFAULT 35 COMMENT '成團門檻 (35片)',
-    pre_order_threshold INT NOT NULL DEFAULT 300 COMMENT '預購單門檻 (達300片轉預購)',
+    pre_order_threshold INT NOT NULL DEFAULT 300 COMMENT '預購單門檻 (14天內達300片轉預購)',
     current_quantity INT NOT NULL DEFAULT 0 COMMENT '目前已確認成立之總片數',
-    status VARCHAR(20) NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN(募集中) / GROUPED(已成團) / PRE_ORDER(預購單)',
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN(開團中-不限片數皆可訂購) / PRE_ORDER(預購單)',
     bank_account VARCHAR(50) NOT NULL DEFAULT '812-20081234567899' COMMENT '指定轉帳帳號',
     account_name VARCHAR(50) NOT NULL DEFAULT '沈施施' COMMENT '指定戶名',
-    deadline DATETIME NOT NULL COMMENT '開團截止時間',
+    start_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '開團開始時間',
+    deadline DATETIME NOT NULL COMMENT '開團截止時間 (開團後14天)',
     FOREIGN KEY (host_id) REFERENCES users(id)
 );
 
