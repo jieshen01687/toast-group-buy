@@ -1,56 +1,39 @@
 import model.GroupBuy;
 import model.OrderItem;
-import model.ToastProduct;
 import service.GroupBuyService;
-
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("=== 🍞 歡迎使用吐司團購平台 (Toast Group-Buy) ===\n");
+        GroupBuyService service = new GroupBuyService();
 
-        // 1. 初始化商品資料（全系列以香濃奶酥為基底，均一價 70 元）
-        ToastProduct cocoaToast = new ToastProduct(2, "法芙娜可可厚片", new BigDecimal("70.00"), "招牌奶酥基底搭配法國頂級法芙娜可可粉", "images/valrhona_cocoa.jpg");
-        ToastProduct matchaToast = new ToastProduct(3, "靜岡抹茶厚片", new BigDecimal("70.00"), "招牌奶酥基底佐日本靜岡抹茶", "images/shizuoka_matcha.jpg");
+        // 1. 建立為期 14 天的開團活動（無最低成團門檻）
+        GroupBuy groupBuy = service.createGroupBuy(1, 1001, LocalDateTime.now());
+        System.out.println("開團建立成功！截止時間（14天後）：" + groupBuy.getDeadline());
+        System.out.println("轉帳資訊：" + GroupBuyService.BANK_ACCOUNT + "（戶名：" + GroupBuyService.ACCOUNT_NAME + "）\n");
 
-        // 2. 團主發起一筆新的團購（成團目標 35 片，初始累積數量為 0，狀態為 OPEN）
-        GroupBuy fridayGroupBuy = new GroupBuy(
-                1,
-                101,
-                "週五下午茶！超人氣厚片吐司團",
-                35,  // 成團目標數量（與資料庫預設 35 片一致）
-                0,   // 目前累積數量
-                "OPEN",
-                LocalDateTime.now().plusDays(3)
-        );
+        // 2. 測試訂單 A：買 10 片 + 超商取貨（未滿 20 片，固定運費 60 元），2 小時內轉帳 -> 成立
+        OrderItem orderA = service.createOrder(101, groupBuy, 201, 1, 10, "CVS", "要切邊");
+        System.out.println("訂單 A 運費：" + orderA.getShippingFee() + " 元");
+        service.confirmPayment(orderA, orderA.getCreatedAt().plusHours(2), groupBuy);
 
-        System.out.println("【開團成功】" + fridayGroupBuy.getTitle() + "（成團門檻：" + fridayGroupBuy.getTargetQuantity() + " 片，目前狀態：" + fridayGroupBuy.getStatus() + "）");
-        System.out.println("--------------------------------------------------");
+        // 3. 測試訂單 B：買 20 片 + 宅配（滿 20 片免運，運費 0 元），5 小時內轉帳 -> 成立
+        OrderItem orderB = service.createOrder(102, groupBuy, 202, 2, 20, "DELIVERY", "");
+        System.out.println("\n訂單 B 運費：" + orderB.getShippingFee() + " 元");
+        service.confirmPayment(orderB, orderB.getCreatedAt().plusHours(5), groupBuy);
 
-        GroupBuyService groupBuyService = new GroupBuyService();
+        // 4. 測試訂單 C：買 15 片 + 宅配，但超過 25 小時才轉帳 -> 逾期自動取消
+        OrderItem orderC = service.createOrder(103, groupBuy, 203, 3, 15, "DELIVERY", "");
+        System.out.println("");
+        service.confirmPayment(orderC, orderC.getCreatedAt().plusHours(25), groupBuy);
 
-        // 3. 模擬第一筆訂單：訂購 20 片（未達 35 片門檻，維持 OPEN）
-        OrderItem order1 = new OrderItem(1, fridayGroupBuy.getId(), 201, cocoaToast.getId(), 20, "部門下午茶", LocalDateTime.now());
-        System.out.println("團員 A 下單了 " + order1.getQuantity() + " 片「" + cocoaToast.getName() + "」...");
-        groupBuyService.joinGroupBuy(fridayGroupBuy, order1);
-        System.out.println("--------------------------------------------------");
+        // 5. 測試訂單 D：大單 270 片 + 宅配免運，1 小時內轉帳 -> 總數 300 片，自動轉為預購單！
+        OrderItem orderD = service.createOrder(104, groupBuy, 204, 4, 270, "DELIVERY", "公司下午茶");
+        System.out.println("");
+        service.confirmPayment(orderD, orderD.getCreatedAt().plusHours(1), groupBuy);
 
-        // 4. 模擬第二筆訂單：訂購 20 片（累積達 40 片，突破 35 片門檻，自動成團 GROUPED！）
-        OrderItem order2 = new OrderItem(2, fridayGroupBuy.getId(), 202, matchaToast.getId(), 20, "不切邊", LocalDateTime.now());
-        System.out.println("團員 B 下單了 " + order2.getQuantity() + " 片「" + matchaToast.getName() + "」...");
-        groupBuyService.joinGroupBuy(fridayGroupBuy, order2);
-        System.out.println("--------------------------------------------------");
-
-        // 5. 模擬第三筆大單：訂購 180 片（累積達 220 片，超過 200 片，自動轉為預購單 PRE_ORDER！）
-        OrderItem order3 = new OrderItem(3, fridayGroupBuy.getId(), 203, cocoaToast.getId(), 180, "公司活動訂購", LocalDateTime.now());
-        System.out.println("團員 C 下單了 " + order3.getQuantity() + " 片「" + cocoaToast.getName() + "」...");
-        groupBuyService.joinGroupBuy(fridayGroupBuy, order3);
-        System.out.println("--------------------------------------------------");
-
-        System.out.println("【最終團購狀態總覽】");
-        System.out.println("團購標題：" + fridayGroupBuy.getTitle());
-        System.out.println("累積總片數：" + fridayGroupBuy.getCurrentQuantity() + " 片");
-        System.out.println("最終狀態：" + fridayGroupBuy.getStatus());
+        System.out.println("\n=== 14 天開團結算 ===");
+        System.out.println("確認成立總片數：" + groupBuy.getCurrentQuantity() + " 片");
+        System.out.println("目前開團狀態：" + groupBuy.getStatus()); 
     }
 }
