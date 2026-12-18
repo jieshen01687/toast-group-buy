@@ -3,11 +3,14 @@ USE toast_group_buy;
 
 -- 1. 會員資料表
 CREATE TABLE users (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id INT AUTO_INCREMENT,
     username VARCHAR(20) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL,
     password VARCHAR(100) NOT NULL,
-    role VARCHAR(20) DEFAULT 'USER'
+    role VARCHAR(20) DEFAULT 'USER',
+
+    PRIMARY KEY (id),
+    UNIQUE (email)
 );
 
 -- 2. 商品表
